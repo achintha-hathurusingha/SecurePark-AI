@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCTV Live Stream - Vehicle Identification System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: url('/static/background.jpg') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            color: white;
+        }
+        header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 0;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        header nav a {
+            color: #FFD700;
+            text-decoration: none;
+            margin: 0 20px;
+            font-size: 18px;
+            transition: color 0.3s;
+        }
+        header nav a:hover {
+            color: #FFC107;
+        }
+        .container {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 1200px;
+            margin: 20px auto;
+            box-shadow: 0 4px 8px rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+        }
+        h1 {
+            color: #FFD700;
+            text-align: center;
+        }
+        .stream-section {
+            flex: 2;
+            text-align: center;
+        }
+        .preview-section {
+            flex: 1;
+            text-align: center;
+        }
+        button {
+            background-color: #FFD700;
+            color: black;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #FFC107;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border: 2px solid #FFD700;
+            border-radius: 8px;
+        }
+    </style>
+    <script>
+        function captureImage() {
+            fetch('/capture_frame', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.captured_image) {
+                    document.getElementById('preview-image').src = data.captured_image;
+                }
+            })
+            .catch(error => console.error('Error capturing image:', error));
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/assign">Assign New Vehicle</a>
+            <a href="/vehicles">Show Entered Vehicles</a>
+            <a href="/cctv">CCTV Live Stream</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="stream-section">
+            <h1>CCTV Live Stream</h1>
+            <img src="{{ url_for('video_feed') }}" alt="Live Stream">
+            <br>
+            <button onclick="captureImage()">Capture Image</button>
+        </div>
+        <div class="preview-section">
+            <h1>Preview</h1>
+            {% if captured_image %}
+                <img id="preview-image" src="{{ captured_image }}" alt="Captured Image">
+            {% else %}
+                <img id="preview-image" src="" alt="No image captured yet" style="display: none;">
+                <p>No image captured yet</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

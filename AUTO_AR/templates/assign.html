@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Identification System</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+    <link rel="stylesheet" href="/static/assign.css">
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <nav>
+                <a href="/"><i class="fas fa-home"></i> HOME</a>
+                <a href="/assign" class="active"><i class="fas fa-plus-circle"></i> ASSIGN VEHICLE</a>
+                <a href="/vehicles"><i class="fas fa-car"></i> VIEW VEHICLES</a>
+                <a href="/cctv"><i class="fas fa-video"></i> CCTV STREAM</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="title-section">
+            <div class="shield-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h1>Vehicle Identification System</h1>
+        </div>
+
+        <div class="description">
+            <p>Welcome to the advanced vehicle identification and tracking system. Upload vehicle images for AI analysis and management.</p>
+        </div>
+
+        <div class="action-buttons">
+            
+            <button class="btn btn-secondary">
+                <i class="fas fa-camera"></i> Capture New Vehicle
+            </button>
+        </div>
+
+        <div class="car-icon">
+            <i class="fas fa-car-side"></i>
+        </div>
+
+        <div class="stats-section">
+            <div class="stat-item">
+                <h2>Total Vehicles</h2>
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+
+        <div class="eye-icon">
+            <i class="fas fa-eye"></i>
+        </div>
+
+        
+        <!-- Add a form for manual image uploads -->
+        <div class="upload-section" style="margin-top: 40px;">
+            <h2>Upload Vehicle Images</h2>
+            <form action="/assign" method="post" enctype="multipart/form-data">
+                <input type="file" name="images" multiple accept="image/*" required>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Upload Images
+                </button>
+            </form>
+        </div>
+        
+        <!-- Results will be dynamically inserted here by JavaScript -->
+        
+        {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+        {% endif %}
+        
+        {% if best_image %}
+        <div class="results-section">
+            <h2>Vehicle Captured</h2>
+            <div class="results-grid">
+                <div class="result-item">
+                    <h3>Vehicle Image</h3>
+                    <img src="{{ best_image }}" alt="Vehicle" class="result-image">
+                </div>
+                {% if plate_image %}
+                <div class="result-item">
+                    <h3>License Plate</h3>
+                    <img src="{{ plate_image }}" alt="License Plate" class="result-image">
+                </div>
+                {% endif %}
+                <div class="result-item">
+                    <h3>Vehicle Details</h3>
+                    <ul>
+                        <li>Model: {{ vehicle_data.model }}</li>
+                        <li>Color: {{ vehicle_data.color }}</li>
+                        <li>Width: {{ vehicle_data.width }}</li>
+                        <li>License: {{ plate_data.number }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <footer>
+        <p>© 2025 Vehicle Identification System</p>
+    </footer>
+
+    <!-- Include the assign.js file for button functionality -->
+    <script src="/static/assign.js"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+/* Vehicle List Container */
+.vehicle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Vehicle Item */
+.vehicle-item {
+    background: var(--card-bg);
+    padding: 15px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: all var(--transition-speed);
+    border-left: 4px solid var(--primary-color);
+}
+
+.vehicle-item:hover {
+    background: var(--card-hover);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* Vehicle Summary (Visible by Default) */
+.vehicle-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 16px;
+}
+
+.vehicle-summary span {
+    flex: 1;
+    text-align: left;
+}
+
+.vehicle-id {
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.vehicle-model, .vehicle-plate, .vehicle-slot {
+    color: var(--text-light);
+}
+
+.toggle-icon {
+    color: var(--primary-color);
+    transition: transform 0.3s ease;
+}
+
+.toggle-icon.active {
+    transform: rotate(180deg);
+}
+
+/* Vehicle Details (Hidden by Default) */
+.vehicle-details {
+    margin-top: 10px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--border-radius);
+    transition: all 0.3s ease;
+}
+
+.details-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.details-content img {
+    width: 150px;
+    border: 2px solid var(--primary-color);
+    border-radius: var(--border-radius);
+}
+
+.details-content .plate-image {
+    width: 100px;
+}
+
+.details-content p {
+    margin: 5px 0;
+    font-size: 16px;
+}
+
+.details-content strong {
+    color: var(--primary-color);
+    display: inline-block;
+    width: 120px;
+}
+
+/* No Vehicles Message */
+.no-vehicles {
+    text-align: center;
+    font-size: 18px;
+    color: var(--text-light);
+    padding: 20px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .vehicle-summary {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+
+    .vehicle-summary span {
+        text-align: left;
+        width: 100%;
+    }
+
+    .toggle-icon {
+        position: absolute;
+        right: 15px;
+        top: 15px;
+    }
+
+    .details-content img {
+        width: 120px;
+    }
+
+    .details-content .plate-image {
+        width: 80px;
+    }
+}

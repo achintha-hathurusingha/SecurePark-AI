@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Show Entered Vehicles - Vehicle Identification System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: url('/static/background.jpg') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            color: white;
+        }
+        header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 0;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        header nav a {
+            color: #FFD700;
+            text-decoration: none;
+            margin: 0 20px;
+            font-size: 18px;
+            transition: color 0.3s;
+        }
+        header nav a:hover {
+            color: #FFC107;
+        }
+        .container {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 1000px;
+            margin: 20px auto;
+            box-shadow: 0 4px 8px rgba(255, 255, 255, 0.2);
+        }
+        h1 {
+            color: #FFD700;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .vehicle-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .vehicle-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .vehicle-header {
+            display: grid;
+            grid-template-columns: 1fr 2fr 2fr 1fr 50px; /* Adjusted for proper column widths */
+            align-items: center;
+            width: 100%;
+            padding: 0 10px;
+        }
+        .vehicle-header p {
+            margin: 0;
+            font-size: 16px;
+            text-align: left;
+        }
+        .vehicle-header strong {
+            color: #FFD700;
+        }
+        .vehicle-details {
+            display: none;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 0 0 8px 8px;
+            margin-top: 5px;
+        }
+        .vehicle-details p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        .vehicle-details strong {
+            color: #FFD700;
+        }
+        .vehicle-card img {
+            width: 100px;
+            margin-right: 10px;
+            border: 2px solid #FFD700;
+            border-radius: 8px;
+        }
+        .toggle-arrow {
+            color: #FFD700;
+            font-size: 18px;
+            transition: transform 0.3s;
+            justify-self: end;
+        }
+        .toggle-arrow.open {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/assign">Assign New Vehicle</a>
+            <a href="/vehicles">Show Entered Vehicles</a>
+            <a href="/cctv">CCTV Stream</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1>Entered Vehicles</h1>
+
+        {% if vehicles %}
+            {% for vehicle in vehicles %}
+                <div class="vehicle-card" onclick="toggleDetails(this)">
+                    <div class="vehicle-header">
+                        <p><strong>Vehicle {{ vehicle.id }}</strong></p>
+                        <p>{{ vehicle.details.model | default('Not detected') }}</p>
+                        <p>{{ vehicle.details.number | default('Not detected') }}</p>
+                        <p>Slot {{ vehicle.id }}</p>
+                        <span class="toggle-arrow">▼</span>
+                    </div>
+                    <div class="vehicle-details">
+                        {% if vehicle.image %}
+                            <img src="{{ vehicle.image }}" alt="Vehicle {{ vehicle.id }}">
+                        {% endif %}
+                        <p><strong>Model:</strong> {{ vehicle.details.model | default('Not detected') }}</p>
+                        <p><strong>Color:</strong> {{ vehicle.details.color | default('Not detected') }}</p>
+                        <p><strong>Width:</strong> {{ vehicle.details.width | default('Not detected') }}</p>
+                        <p><strong>License Plate:</strong> {{ vehicle.details.number | default('Not detected') }}</p>
+                        {% if vehicle.plate %}
+                            <img src="{{ vehicle.plate }}" alt="Plate {{ vehicle.id }}" style="width: 100px;">
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align: center;">No vehicles have been entered yet.</p>
+        {% endif %}
+    </div>
+
+    <script>
+        function toggleDetails(card) {
+            const details = card.querySelector('.vehicle-details');
+            const arrow = card.querySelector('.toggle-arrow');
+            if (details.style.display === 'block') {
+                details.style.display = 'none';
+                arrow.classList.remove('open');
+            } else {
+                details.style.display = 'block';
+                arrow.classList.add('open');
+            }
+        }
+    </script>
+</body>
+</html>

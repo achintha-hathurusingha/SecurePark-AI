@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Vehicle Identification System</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+    <!-- Your custom CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <nav>
+                <a href="/"><i class="fas fa-home"></i> Home</a>
+                <a href="/assign"><i class="fas fa-plus-circle"></i> Assign Vehicle</a>
+                <a href="/vehicles"><i class="fas fa-car"></i> View Vehicles</a>
+                <a href="/cctv"><i class="fas fa-video"></i> CCTV Stream</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1><i class="fas fa-shield-alt"></i> Vehicle Identification System</h1>
+        <p class="intro-text">Welcome to the advanced vehicle identification and tracking system. Upload vehicle images for AI analysis and management.</p>
+        
+        <div class="action-buttons">
+            <button onclick="selectDirectory()" class="primary-button">
+                <i class="fas fa-folder-open"></i> Select Directory
+            </button>
+            <a href="/assign" class="secondary-button">
+                <i class="fas fa-camera"></i> Capture New Vehicle
+            </a>
+        </div>
+        
+        <div class="system-stats">
+            <div class="stat-card">
+                <i class="fas fa-car"></i>
+                <h3>Total Vehicles</h3>
+                <p id="vehicleCount">{{ vehicle_count }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Vehicle Identification System - ❤️ Achintha</p>
+    </footer>
+
+    <!-- Your custom JS -->
+    <script src="/static/scripts.js"></script>
+    <script>
+        function selectDirectory() {
+            // Simulate directory selection (you'd need a backend method or Electron for real directory selection)
+            const dir = prompt("Enter directory path:");
+            if (dir) {
+                fetch('/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `directory=${encodeURIComponent(dir)}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('vehicleCount').textContent = data.vehicle_count;
+                });
+            }
+        }
+    </script>
+</body>
+</html>
