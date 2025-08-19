@@ -1,0 +1,538 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+        }
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .video-container {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .video-feed {
+            width: 100%;
+            height: 500px;
+            background-color: #000;
+            position: relative;
+            overflow: hidden;
+        }
+        .video-feed img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        .btn-success {
+            background-color: #2ecc71;
+        }
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        .stats-container {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .stat-box {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            border-radius: 8px;
+            color: white;
+            text-align: center;
+        }
+        .stat-box h3 {
+            margin-top: 0;
+            font-size: 18px;
+        }
+        .stat-box p {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .available {
+            background-color: #2ecc71;
+        }
+        .occupied {
+            background-color: #e74c3c;
+        }
+        .total {
+            background-color: #3498db;
+        }
+        .parking-zones {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
+        }
+        .parking-spot {
+            border-radius: 5px;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .setup-instructions {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .setup-instructions h2 {
+            color: #2c3e50;
+            margin-top: 0;
+        }
+        .setup-step {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .setup-step:last-child {
+            border-bottom: none;
+        }
+        .setup-step h3 {
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        .setup-step ol {
+            padding-left: 20px;
+        }
+        .setup-step li {
+            margin-bottom: 8px;
+        }
+        .setup-step code {
+            background-color: #f7f9fa;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #3498db;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Smart Parking Management System</h1>
+    </header>
+    
+    <div class="container">
+        <div class="main-content">
+            <div class="video-container">
+                <h2>Live Parking Monitoring</h2>
+                <div class="video-feed">
+                    <img id="videoStream" src="" alt="Parking lot video feed">
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>Loading video stream...</p>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <div>
+                        <button class="btn" id="startBtn">Start Monitoring</button>
+                        <button class="btn btn-danger" id="stopBtn">Stop</button>
+                        <button class="btn" id="captureBtn">Capture Frame</button>
+                    </div>
+                    <div>
+                        <button class="btn btn-success" id="setupBtn">Define Parking Slots</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats-container">
+                <h2>Parking Statistics</h2>
+                <div class="stats">
+                    <div class="stat-box available">
+                        <h3>Available Spots</h3>
+                        <p id="availableCount">0</p>
+                    </div>
+                    <div class="stat-box occupied">
+                        <h3>Occupied Spots</h3>
+                        <p id="occupiedCount">0</p>
+                    </div>
+                    <div class="stat-box total">
+                        <h3>Total Spots</h3>
+                        <p id="totalCount">0</p>
+                    </div>
+                </div>
+                
+                <h3>Parking Zones Status</h3>
+                <div class="parking-zones" id="parkingZones">
+                    <!-- Parking spots will be generated dynamically -->
+                </div>
+            </div>
+            
+            <div class="setup-instructions">
+                <h2>System Setup Guide</h2>
+                
+                <div class="setup-step">
+                    <h3>Step 1: Capture the Image</h3>
+                    <ol>
+                        <li>Click the "Capture Frame" button above to capture a single frame from the live stream.</li>
+                        <li>The system will save the image as <code>img_0.jpg</code> in your project directory.</li>
+                    </ol>
+                </div>
+                
+                <div class="setup-step">
+                    <h3>Step 2: Define Parking Slots</h3>
+                    <ol>
+                        <li>Click the "Define Parking Slots" button to open the slot definition tool.</li>
+                        <li>Click on the image to place four dots to define a parking slot.</li>
+                        <li>After placing four dots, enter a name for the slot (e.g., A1, A2, etc.).</li>
+                        <li>Repeat for all desired parking slots.</li>
+                        <li>Click "Save" to generate the <code>bounding_boxes.json</code> file.</li>
+                    </ol>
+                </div>
+                
+                <div class="setup-step">
+                    <h3>Step 3: Run the Parking Monitoring System</h3>
+                    <ol>
+                        <li>Click the "Start Monitoring" button to begin processing the live stream.</li>
+                        <li>The system will use YOLO to detect vehicles and track parking slot status.</li>
+                        <li>Occupied slots will appear in red, available slots in green.</li>
+                        <li>Click "Stop" to end the monitoring.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const setupBtn = document.getElementById('setupBtn');
+        const parkingZonesContainer = document.getElementById('parkingZones');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const captureBtn = document.getElementById('captureBtn');
+        const videoStream = document.getElementById('videoStream');
+        const loading = document.getElementById('loading');
+        
+        // Status variables
+        let isMonitoring = false;
+        let statusUpdateInterval = null;
+        
+        // Event listeners
+        setupBtn.addEventListener('click', () => {
+            window.location.href = '/setup_slots';
+        });
+        
+        startBtn.addEventListener('click', startMonitoring);
+        stopBtn.addEventListener('click', stopMonitoring);
+        captureBtn.addEventListener('click', captureFrame);
+        
+        // Functions
+        function startMonitoring() {
+            loading.style.display = 'block';
+            
+            fetch('/start_monitoring', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    isMonitoring = true;
+                    videoStream.src = '/video_feed?' + new Date().getTime();
+                    startStatusUpdates();
+                    alert('Parking monitoring started successfully!');
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to start monitoring'));
+                }
+                loading.style.display = 'none';
+            })
+            .catch(error => {
+                alert('Error: ' + error);
+                loading.style.display = 'none';
+            });
+        }
+        
+        function stopMonitoring() {
+            loading.style.display = 'block';
+            
+            fetch('/stop_monitoring', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    isMonitoring = false;
+                    videoStream.src = '';
+                    stopStatusUpdates();
+                    alert('Parking monitoring stopped successfully!');
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to stop monitoring'));
+                }
+                loading.style.display = 'none';
+            })
+            .catch(error => {
+                alert('Error: ' + error);
+                loading.style.display = 'none';
+            });
+        }
+        
+        function captureFrame() {
+            loading.style.display = 'block';
+            
+            fetch('/capture_frame', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    videoStream.src = data.image;
+                    alert(data.message);
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to capture frame'));
+                }
+                loading.style.display = 'none';
+            })
+            .catch(error => {
+                alert('Error: ' + error);
+                loading.style.display = 'none';
+            });
+        }
+        
+        function startStatusUpdates() {
+            if (statusUpdateInterval) {
+                clearInterval(statusUpdateInterval);
+            }
+            
+            statusUpdateInterval = setInterval(updateParkingStatus, 1000);
+        }
+        
+        function stopStatusUpdates() {
+            if (statusUpdateInterval) {
+                clearInterval(statusUpdateInterval);
+                statusUpdateInterval = null;
+            }
+        }
+        
+        function updateParkingStatus() {
+            fetch('/parking_status')
+            .then(response => response.json())
+            .then(data => {
+                // Update stats
+                document.getElementById('availableCount').textContent = data.stats.Available;
+                document.getElementById('occupiedCount').textContent = data.stats.Occupancy;
+                document.getElementById('totalCount').textContent = 
+                    parseInt(data.stats.Available) + parseInt(data.stats.Occupancy);
+                
+                // Update parking zones
+                renderParkingSpots(data.slots);
+            })
+            .catch(error => console.error('Error updating parking status:', error));
+        }
+        
+        function renderParkingSpots(slots) {
+            parkingZonesContainer.innerHTML = '';
+            
+            for (const [slotName, status] of Object.entries(slots)) {
+                const spotEl = document.createElement('div');
+                spotEl.className = `parking-spot ${status}`;
+                spotEl.textContent = slotName;
+                parkingZonesContainer.appendChild(spotEl);
+            }
+        }
+        
+        // Initial loading of parking status
+        updateParkingStatus();
+    </script>
+</body>
+</html>
+
+<!-- templates/setup.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Define Parking Slots - Smart Parking Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+        }
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .alert-info {
+            background-color: #d9edf7;
+            border: 1px solid #bce8f1;
+            color: #31708f;
+        }
+        .alert-warning {
+            background-color: #fcf8e3;
+            border: 1px solid #faebcc;
+            color: #8a6d3b;
+        }
+        .btn {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+        }
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        .btn-secondary {
+            background-color: #95a5a6;
+        }
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        .instruction-panel {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .instruction-panel h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .instruction-panel ol {
+            padding-left: 20px;
+        }
+        .instruction-panel li {
+            margin-bottom: 10px;
+        }
+        .notice {
+            font-style: italic;
+            color: #7f8c8d;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Define Parking Slots</h1>
+    </header>
+    
+    <div class="container">
+        <div class="alert alert-info">
+            <strong>Note:</strong> This page would normally launch the Parking Points Selection tool.
+            In this web implementation, we're showing this instructions page instead.
+        </div>
+        
+        <div class="instruction-panel">
+            <h2>Instructions for Defining Parking Slots</h2>
+            
+            <ol>
+                <li>This would normally open the ParkingPtsSelection tool from your Python code.</li>
+                <li>The tool allows you to select four points for each parking slot on the captured image.</li>
+                <li>In the actual implementation, the code from <code>parking.py</code> would be executed to launch a Tkinter window.</li>
+                <li>After defining all parking slots, the system would save the data to <code>bounding_boxes.json</code>.</li>
+            </ol>
+            
+            <p>To execute this functionality in a real deployment, you would need to:</p>
+            <ol>
+                <li>Run the <code>se.py</code> script directly.</li>
+                <li>Or create a web-based slot definition tool that sends the coordinates to the backend.</li>
+            </ol>
+            
+            <p class="notice">For a complete implementation, you would need to convert the Tkinter-based UI to a web-based UI using JavaScript and HTML canvas.</p>
+        </div>
+        
+        <div class="alert alert-warning">
+            <strong>Warning:</strong> The Tkinter UI from your original code cannot run directly in a web browser. For a production system, you would need to reimplement this functionality using web technologies.
+        </div>
+        
+        <button class="btn" onclick="window.location.href='/'">Back to Dashboard</button>
+        <button class="btn btn-secondary" onclick="alert('In a real implementation, this would launch the ParkingPtsSelection tool.')">Run Legacy Tool</button>
+    </div>
+</body>
+</html>
